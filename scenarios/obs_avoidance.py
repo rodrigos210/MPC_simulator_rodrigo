@@ -17,7 +17,7 @@ import time
 start_time = time.time()
 
 # Flags for plotting
-plt_save = True # Save the plots
+plt_save = False # Save the plots
 plt_show = True # Show the plots
 
 # Constants
@@ -45,6 +45,7 @@ Q = 1e3 * np.eye(13) # State Weighting Matrix # 1e3
 Q[3,3] = 1e5 # 1e5
 Q[4,4] = 1e5 # 1e5
 Q[10:13,10:13] = 1e5 * np.eye(3) # 1e5
+#Q[10:13,10:13] = 0 * np.eye(3) # 1e5
 #Q[5,5] = 0
 #Q[2,2] = 0
 #Q[3:5,3:5] = 1
@@ -52,11 +53,11 @@ Q[6:10,:] = 0 # 1
 R = 1e1 * np.eye(8)   # Control Weighting Matrix # 1e3
 P = 1e4* np.eye(13) # Terminal Cost Weighting Matrix #1e4
 P[6:10,:] = 0 #0
-rho = 1e3 # Obstacle Marging Slack Variable Weight # 1e10
+rho = 1e5 # Obstacle Marging Slack Variable Weight # 1e10
 MPC_freq = 1 #1
 
 # Simulation parameters
-simulation_time = 150  # Total simulation time in seconds
+simulation_time = 75  # Total simulation time in seconds
 dt_sim = 0.1  # Time step
 num_steps = int(simulation_time / dt_sim) # Number of simulation steps
 x0 = np.zeros(13) # Initial State Initialization

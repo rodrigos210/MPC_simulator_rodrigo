@@ -18,7 +18,7 @@ from src.util.quaternion_update import quaternion_update_np
 start_time = time.time()
 
 # Flags for plotting
-plt_save = True # Save the plots
+plt_save = False # Save the plots
 plt_show = True # Show the plots
 
 # Constants

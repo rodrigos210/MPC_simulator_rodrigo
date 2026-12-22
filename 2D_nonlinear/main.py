@@ -15,7 +15,7 @@ from datetime import datetime
 start_time = time.time()
 
 # Flags for plotting
-plt_save = True # Save the plots
+plt_save = False # Save the plots
 plt_show = True # Show the plots
 
 static_reference = True
@@ -38,12 +38,12 @@ P = np.diag([10, 10, 10, 10, 100, 10]) # Terminal Cost Weighting Matrix
 MPC_freq = 1
 
 # Simulation parameters
-simulation_time = 150  # Total simulation time in seconds
-dt_sim = 1  # Time step
+simulation_time = 75  # Total simulation time in seconds
+dt_sim = 0.1  # Time step
 num_steps = int(simulation_time / dt_sim) # Number of simulation steps
 x0 = np.array([0.5, 0, 0.5, 0, 0, 0]) # Initial state
 
-x_ref_static = np.array([4.0, 0, 2.0, 0, np.pi/4, 0]) # Reference state
+x_ref_static = np.array([4.0, 0, 2.0, 0, 0, 0]) # Reference state
 x_ref_dyn_initial = np.array([0.5, 0, 0.5, 0, 0, 0]) # Reference Trajectory Intial State
 
 # Storage for states and inputs
