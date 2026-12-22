@@ -5,6 +5,7 @@ from src.util.quat2eul import ca_quaternion_to_euler
 from src.util.quaternion_rotation import quaternion_to_rotation_matrix_casadi
 from src.util.quaternion_rotation import pos_prime_rot_casadi
 from src.util.custom_heaviside import custom_heaviside
+import numpy as np
 
 class MPCController:
     def __init__(self, 

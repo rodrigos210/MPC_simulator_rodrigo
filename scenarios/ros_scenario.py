@@ -24,7 +24,7 @@ plt_show = True # Show the plots
 # Constants
 mass = 15 #[kg]
 f_thruster = 1 # Maximum Thrust [N]
-dx, dy = 1, 1 # Distance from the CoM to the Thrusters [m]
+dx, dy = 0.12, 0.12 # Distance from the CoM to the Thrusters [m]
 u_min, u_max = 0, 1 # Thrust Bounds
 L = 0.2828 # Length of the Robot (L x L) 
 r_chaser = r_target = 0.5 * (L * np.sqrt(2)) # For approximating the shape of the sc to a circle
@@ -33,6 +33,7 @@ target_vector_T = np.array([0,-1,0]) # Target Unity Direction Vector in the N
 Ixx, Iyy = 1, 1
 Izz = 0.5 * mass * (r_chaser**2) # Approximated to a cylinder shape
 I = np.array([[Ixx, 0, 0], [0, Iyy, 0], [0, 0, Izz]])
+params = {"mass": mass, "I": I, "dx": dx, "dy": dy}
 
 # Test bed size coordinates
 test_bed = np.array([
@@ -140,7 +141,7 @@ eta_evolution = [] # Terminal Cost Slack Variable Evolution
 theta_evolution = []
 
 def simulation():
-    controller = MPCController(Q=Q, P=P)
+    controller = MPCController(Q=Q, P=P, mass=params["mass"], I=params["I"], dx=params["dx"], dy=params["dy"])
     u_guess = np.zeros((c_horizon * 8, 1))
 
     # Simulate the system
@@ -156,12 +157,12 @@ def simulation():
             # Use the model to predict the future trajectory
             X_pred = states[t, :].copy()
             for k in range(c_horizon):
-                X_pred = rk4_step(X_pred, predicted_inputs[t, k, :], dt_sim)
+                X_pred = rk4_step(X_pred, predicted_inputs[t, k, :], dt_sim, params)
                 predicted_states[t, k, :] = X_pred
             cost_evolution.append(cost_iter[-1])
             eta_evolution.append(eta_optimal[-1])
         # Apply the control input to get the next state
-        x_next = states[t + 1, :] = rk4_step(states[t, :], u[0,:], dt_sim)
+        x_next = states[t + 1, :] = rk4_step(states[t, :], u[0,:], dt_sim, params)
         # Store the input and the next state
         states[t + 1, :] = x_next
         # Store the vertices position 

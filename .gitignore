@@ -177,3 +177,4 @@ pyrightconfig.json
 # Custom ignores
 /src/misc/
 outputs/
+.DS_Store

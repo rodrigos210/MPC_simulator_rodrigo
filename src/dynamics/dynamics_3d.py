@@ -3,15 +3,11 @@ from ahrs.filters import AngularRate
 from src.util.quaternion_update import quaternion_update_np
 
 # Constants
-mass = 1
 f_thuster = 1
-Ixx, Iyy, Izz = 1, 1, 1
-I = np.array([[Ixx, 0, 0], [0, Iyy, 0], [0, 0, Izz]])
-dx = 1
-dy = 1
+
 
 # Dynamics Function
-def dynamics(states, controls):
+def dynamics(states, controls, params):
     x, y, z, x_dot, y_dot, z_dot, q0, q1, q2, q3, omega1, omega2, omega3 = states
     u = controls
 
@@ -23,7 +19,7 @@ def dynamics(states, controls):
                       [0, 0, 0, 0, 1, -1, 1, -1], 
                       [0, 0, 0, 0, 0, 0, 0, 0]])
 
-    pos_ddot = (1/mass) * (Rot @ B_pos @ controls)
+    pos_ddot = (1/params["mass"]) * (Rot @ B_pos @ controls)
     x_ddot = pos_ddot[0]
     y_ddot = pos_ddot[1]
     z_ddot = pos_ddot[2]
@@ -39,13 +35,13 @@ def dynamics(states, controls):
 
     T_matrix = np.array([[0, 0, 0, 0, 0, 0, 0, 0],
                          [0, 0, 0, 0, 0, 0, 0, 0],
-                         [dx, -dx, -dx, dx, dy, -dy, -dy, dy]])
+                         [params["dx"], -params["dx"], -params["dx"], params["dx"], params["dy"], -params["dy"], -params["dy"], params["dy"]]])
     
     omegas = np.array([omega1, omega2, omega3])
 
     omega_tilde = np.array([[0, -omega3, omega2],[omega3, 0, -omega1], [-omega2, omega1, 0]])
 
-    omega_dot = np.linalg.inv(I) @ (T_matrix @ controls - omega_tilde @ I @ omegas)
+    omega_dot = np.linalg.inv(params["I"]) @ (T_matrix @ controls - omega_tilde @ params["I"] @ omegas)
 
     omega1_dot = omega_dot[0]
     omega2_dot = omega_dot[1]
@@ -59,11 +55,11 @@ def dynamics(states, controls):
     return dynamics
 
 # RK4 integration method
-def rk4_step(states, controls, dt):
-    k1 = dynamics(states, controls)
-    k2 = dynamics(states + 0.5 * dt * k1, controls)
-    k3 = dynamics(states + 0.5 * dt * k2, controls)
-    k4 = dynamics(states + dt * k3, controls)
+def rk4_step(states, controls, dt, params):
+    k1 = dynamics(states, controls, params)
+    k2 = dynamics(states + 0.5 * dt * k1, controls, params)
+    k3 = dynamics(states + 0.5 * dt * k2, controls, params)
+    k4 = dynamics(states + dt * k3, controls, params)
     x_next = states + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
 
     angular_rate = AngularRate(frequency=1.0/dt)
