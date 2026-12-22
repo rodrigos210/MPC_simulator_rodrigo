@@ -13,6 +13,7 @@ from src.util.quat2eul import np_quaternion_to_euler
 from src.util.eul2quat import euler_to_quaternion
 from src.util.quaternion_rotation import quaternion_to_rotation_matrix_numpy, pos_prime_rot_numpy
 from src.util.quaternion_update import quaternion_update_np
+from collections import Counter
 
 # Start Timer
 start_time = time.time()
@@ -136,6 +137,7 @@ states_euler = np.zeros((num_steps + 1, 3))
 states[0, :] = x0
 states_euler[0, :] = np_quaternion_to_euler(states[0, 6:10])
 cost_evolution=[]
+stats_evolution=[]
 xi_evolution = [] # Obstacle Marging Slack Variable Evolution
 eta_evolution = [] # Terminal Cost Slack Variable Evolution
 theta_evolution = []
@@ -151,7 +153,7 @@ def simulation():
         theta_evolution.append(np_quaternion_to_euler(x_ref[6:10])[2])
         if t % int(1/(mpc_freq*dt_sim)) == 0:
             # Get the optimal control input
-            u, eta_optimal, cost_iter = controller.get_optimal_input(states[t, :], x_ref, u_guess)
+            u, eta_optimal, cost_iter, stats_iter = controller.get_optimal_input(states[t, :], x_ref, u_guess)
             predicted_inputs[t, :, :] = u
             
             # Use the model to predict the future trajectory
@@ -159,6 +161,7 @@ def simulation():
             for k in range(c_horizon):
                 X_pred = rk4_step(X_pred, predicted_inputs[t, k, :], dt_sim, params)
                 predicted_states[t, k, :] = X_pred
+            stats_evolution.append(stats_iter)
             cost_evolution.append(cost_iter[-1])
             eta_evolution.append(eta_optimal[-1])
         # Apply the control input to get the next state
@@ -516,19 +519,28 @@ def animate_trajectory():
         output_folder = output_directory_creation()
         anim.save(os.path.join(output_folder, 'trajectory_animation.mp4'), writer='ffmpeg')
 
+def stats_treatment():
+    iters = [s["iter_count"] for s in stats_evolution]
+    print("Number of solves:", len(stats_evolution))
+    print("IPOPT iterations: mean %.1f, max %d" % (np.mean(iters), max(iters)))
+    fails = sum(f["success"] == False for f in stats_evolution)
+    print("The solver failed to converge %s times" % fails)
+    statuses = [s["return_status"] for s in stats_evolution]
+    print(Counter(statuses))
+    times = [s["t_wall_total"] for s in stats_evolution]
+    print("Solver duration: mean %.3f, p95 %.3f, max %.3f" % (np.mean(times), np.percentile(times, 95), max(times)))
+    print("Worst-case solve / control period: %.2f" % (max(times)/dt_mpc))
 
 
-if __name__ == "__main__":
 
-    simulation()
-    print("Process finished --- %s seconds ---" % (time.time() - start_time))
-    output_folder = output_directory_creation()
-    simulation_results_generation(output_folder)
-    animate_trajectory()
 
 def run():
     simulation()
     print("Process finished --- %s seconds ---" % (time.time() - start_time))
+    stats_treatment()
     output_folder = output_directory_creation()
     simulation_results_generation(output_folder)
     animate_trajectory()
+
+if __name__ == "__main__":
+    run()

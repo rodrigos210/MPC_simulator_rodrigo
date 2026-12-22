@@ -251,13 +251,15 @@ class MPCController:
        
         opts = {'ipopt.print_level': 0, 
                 'print_time': 0, 
+                'record_time': True,
                 'ipopt.sb': 'yes', 
                 'ipopt.max_iter': 100, 
                 'ipopt.tol': 1e-3, 
                 'ipopt.constr_viol_tol': 1e-4,
                 'ipopt.acceptable_constr_viol_tol': 1e-3, 
                 'ipopt.honor_original_bounds' : 'no',
-                'ipopt.bound_relax_factor': 0}
+                'ipopt.bound_relax_factor': 0
+                }
 
         self.solver = nlpsol('solver', 'ipopt', nlp, opts) # Solver Initiation with IPOPT
 
@@ -284,10 +286,11 @@ class MPCController:
         
         # Solve the problem
         res = self.solver(**arg)
+        stats = self.solver.stats()
         u_opt = res['x'].full().reshape(-1)[:self.c_horizon*self.m].reshape(self.c_horizon, self.m)
 
         # Evolutions Track
         eta_optimal.append(res['x'].full().reshape(-1)[self.c_horizon * self.m:])
         cost_iter.append(float(res["f"]))
 
-        return u_opt, eta_optimal, cost_iter
+        return u_opt, eta_optimal, cost_iter, stats
